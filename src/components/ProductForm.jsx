@@ -6,6 +6,8 @@ const [nombre, setNombre] = useState('');
 const [precio, setPrecio] = useState('');
 const [categoria, setCategoria] = useState('');
 const [imagen, setImagen] = useState(null);
+const [descripcion, setDescripcion] = useState('');
+const [stock, setStock] = useState('');
 const [visualizacion, setVisualizacion] = useState('');
 const [errores, setErrores] = useState({});
 const [productos, setProductos] = useState([]);
@@ -29,6 +31,17 @@ if(categoria===''){
 nuevosErrores.categoria='Seleccione una plataforma';
 }
 
+if(descripcion.trim() === ''){
+nuevosErrores.descripcion='La descripción es obligatoria';
+}
+
+if(stock === ''){
+nuevosErrores.stock='El stock es obligatorio';
+}
+else if(stock < 0){
+nuevosErrores.stock='El stock no puede ser negativo';
+}
+
 if(!imagen){
 nuevosErrores.imagen='Suba una portada';
 }
@@ -44,6 +57,17 @@ const verImagen=(e)=>{
 const archivo=e.target.files[0];
 
 if(archivo){
+
+if(archivo.size > 2 * 1024 * 1024){
+
+setErrores({
+...errores,
+imagen:'La imagen supera el tamaño permitido de 2MB'
+});
+
+return;
+
+}
 
 setImagen(archivo);
 
@@ -64,8 +88,10 @@ if(validarFormulario()){
 const nuevoProducto={
 
 nombre,
+descripcion,
 precio,
 categoria,
+stock,
 visualizacion
 
 };
@@ -78,6 +104,8 @@ nuevoProducto
 setNombre('');
 setPrecio('');
 setCategoria('');
+setDescripcion('');
+setStock('');
 setImagen(null);
 setVisualizacion('');
 setErrores({});
@@ -86,9 +114,35 @@ setErrores({});
 
 };
 
+const eliminarProducto=(index)=>{
+
+const confirmar=window.confirm(
+'¿Desea eliminar este producto?'
+);
+
+if(confirmar){
+
+const nuevosProductos=
+productos.filter(
+(_,i)=>i!==index
+);
+
+setProductos(nuevosProductos);
+
+}
+
+};
+
 return(
 
 <div className="contenedor">
+
+<h1>SaveGames</h1>
+
+<p className="descripcion-app">
+Nosotros, SaveGames, Te ofrecemos la oportunidad de que TU gestiones tu catálogo de productos tecnológicos de forma rápida y sencilla, y 
+todo a tu gusto agregando productos, controlando el stock y administra tu inventario en tiempo real!!!.
+</p>    
 
 <h1>🎮 Catálogo Gamer</h1>
 
@@ -108,6 +162,19 @@ onChange={(e)=>setNombre(e.target.value)}
 </p>
 }
 
+<label>Descripción</label>
+
+<textarea
+value={descripcion}
+onChange={(e)=>setDescripcion(e.target.value)}
+/>
+
+{errores.descripcion &&
+<p className="error">
+{errores.descripcion}
+</p>
+}
+
 <label>Precio</label>
 
 <input
@@ -119,6 +186,20 @@ onChange={(e)=>setPrecio(e.target.value)}
 {errores.precio &&
 <p className="error">
 {errores.precio}
+</p>
+}
+
+<label>Stock</label>
+
+<input
+type="number"
+value={stock}
+onChange={(e)=>setStock(e.target.value)}
+/>
+
+{errores.stock &&
+<p className="error">
+{errores.stock}
 </p>
 }
 
@@ -157,7 +238,7 @@ Nintendo
 </p>
 }
 
-<label>Portada del videojuego</label>
+<label>Portada del videojuego (no puede superar los 2MB)</label>
 
 <input
 type="file"
@@ -197,7 +278,13 @@ Guardar Juego
 
 <hr/>
 
-<h2>🎮 Juegos Registrados</h2>
+<h2>
+🎮 Juegos Registrados
+</h2>
+
+<p>
+Productos Registrados: {productos.length}
+</p>
 
 <div className="lista-productos">
 
@@ -221,6 +308,10 @@ alt={producto.nombre}
 </h3>
 
 <p>
+{producto.descripcion}
+</p>
+
+<p>
 
 💰 ${producto.precio}
 
@@ -231,6 +322,16 @@ alt={producto.nombre}
 🕹️ {producto.categoria}
 
 </p>
+
+<p>
+📦 Stock: {producto.stock}
+</p>
+
+<button
+onClick={()=>eliminarProducto(index)}
+>
+Eliminar
+</button>
 
 </div>
 
@@ -244,5 +345,7 @@ alt={producto.nombre}
 );
 
 }
+
+
 
 export default ProductForm;
